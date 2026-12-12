@@ -60,3 +60,9 @@
       until: ship_health.status == 200
       changed_when: false
       when: not ansible_check_mode
+
+- name: Configure node_exporter on web server
+  ansible.builtin.import_playbook: playbook-exporter.yml
+
+- name: Deploy Prometheus and Grafana on monitoring server
+  ansible.builtin.import_playbook: playbook-monitoring.yml

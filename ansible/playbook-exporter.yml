@@ -1,0 +1,6 @@
+---
+- name: Install and run node_exporter on web server
+  hosts: webservers
+  become: true
+  roles:
+    - role: prometheus.prometheus.node_exporter

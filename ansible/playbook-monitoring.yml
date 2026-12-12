@@ -1,0 +1,55 @@
+---
+- name: Deploy Prometheus and Grafana stack on monitoring server
+  hosts: monitoring
+  become: true
+  vars:
+    monitoring_dir: /opt/monitoring
+  tasks:
+    - name: Create monitoring stack directory
+      ansible.builtin.file:
+        path: "{{ monitoring_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy Prometheus configuration
+      ansible.builtin.copy:
+        src: prometheus.yml
+        dest: "{{ monitoring_dir }}/prometheus.yml"
+        mode: "0644"
+      notify: Restart Prometheus
+
+    - name: Validate Prometheus configuration with promtool
+      ansible.builtin.command:
+        cmd: >-
+          docker run --rm --entrypoint promtool
+          -v {{ monitoring_dir }}/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+          prom/prometheus:v3.2.1
+          check config /etc/prometheus/prometheus.yml
+      changed_when: false
+      when: not ansible_check_mode
+
+    - name: Copy Docker Compose file
+      ansible.builtin.copy:
+        src: compose.yml
+        dest: "{{ monitoring_dir }}/compose.yml"
+        mode: "0644"
+
+    - name: Verify .env file exists on monitoring server (never committed to Git)
+      ansible.builtin.stat:
+        path: "{{ monitoring_dir }}/.env"
+      register: env_file
+      failed_when: not env_file.stat.exists
+
+    - name: Start Prometheus and Grafana with Docker Compose v2
+      community.docker.docker_compose_v2:
+        project_src: "{{ monitoring_dir }}"
+        state: present
+        pull: missing
+
+  handlers:
+    - name: Restart Prometheus
+      community.docker.docker_compose_v2:
+        project_src: "{{ monitoring_dir }}"
+        services:
+          - prometheus
+        state: restarted
