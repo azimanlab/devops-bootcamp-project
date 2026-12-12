@@ -5,35 +5,37 @@
   roles:
     - role: geerlingguy.docker
 
-- name: Deploy containerized Ship app on web server
-  hosts: webservers
-  become: true
+- name: Fetch ECR login token on Ansible controller
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
   tasks:
-    - name: Install Python packages required for Docker module and AWS ECR auth
-      ansible.builtin.apt:
-        name:
-          - python3-docker
-          - python3-boto3
-        state: present
-        update_cache: true
-        cache_valid_time: 3600
-
-    - name: Fetch temporary ECR login password using instance IAM role
+    - name: Get temporary ECR password using controller IAM role
       ansible.builtin.command:
-        cmd: >-
-          python3 -c "import base64, boto3;
-          c = boto3.client('ecr', region_name='{{ aws_region }}');
-          t = c.get_authorization_token()['authorizationData'][0]['authorizationToken'];
-          print(base64.b64decode(t).decode().split(':')[1])"
-      register: ecr_password
+        cmd: "aws ecr get-login-password --region {{ aws_region }}"
+      register: ecr_token
       changed_when: false
       no_log: true
       when: not ansible_check_mode
 
+- name: Deploy containerized Ship app on web server
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Install python3-docker for community.docker modules
+      ansible.builtin.apt:
+        name: python3-docker
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
     - name: Authenticate Docker with Amazon ECR
-      ansible.builtin.command:
-        cmd: "docker login --username AWS --password-stdin {{ ecr_registry }}"
-        stdin: "{{ ecr_password.stdout }}"
+      community.docker.docker_login:
+        registry_url: "{{ ecr_registry }}"
+        username: AWS
+        password: "{{ hostvars['localhost']['ecr_token'].stdout }}"
+        reauthorize: true
       changed_when: false
       no_log: true
       when: not ansible_check_mode
@@ -44,6 +46,17 @@
         image: "{{ app_image }}"
         state: started
         restart_policy: unless-stopped
-        ports:
+        published_ports:
           - "80:80"
         pull: missing
+
+    - name: Verify Ship responds with HTTP 200 on port 80
+      ansible.builtin.uri:
+        url: http://127.0.0.1:80/
+        status_code: 200
+      retries: 5
+      delay: 3
+      register: ship_health
+      until: ship_health.status == 200
+      changed_when: false
+      when: not ansible_check_mode
