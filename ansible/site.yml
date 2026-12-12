@@ -1,0 +1,49 @@
+---
+- name: Install Docker on all managed hosts
+  hosts: all
+  become: true
+  roles:
+    - role: geerlingguy.docker
+
+- name: Deploy containerized Ship app on web server
+  hosts: webservers
+  become: true
+  tasks:
+    - name: Install Python packages required for Docker module and AWS ECR auth
+      ansible.builtin.apt:
+        name:
+          - python3-docker
+          - python3-boto3
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Fetch temporary ECR login password using instance IAM role
+      ansible.builtin.command:
+        cmd: >-
+          python3 -c "import base64, boto3;
+          c = boto3.client('ecr', region_name='{{ aws_region }}');
+          t = c.get_authorization_token()['authorizationData'][0]['authorizationToken'];
+          print(base64.b64decode(t).decode().split(':')[1])"
+      register: ecr_password
+      changed_when: false
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Authenticate Docker with Amazon ECR
+      ansible.builtin.command:
+        cmd: "docker login --username AWS --password-stdin {{ ecr_registry }}"
+        stdin: "{{ ecr_password.stdout }}"
+      changed_when: false
+      no_log: true
+      when: not ansible_check_mode
+
+    - name: Run Ship web application container on port 80
+      community.docker.docker_container:
+        name: ship-web
+        image: "{{ app_image }}"
+        state: started
+        restart_policy: unless-stopped
+        ports:
+          - "80:80"
+        pull: missing
