@@ -53,7 +53,7 @@ resource "aws_iam_role_policy_attachment" "controller_ssm" {
 
 resource "aws_iam_role_policy_attachment" "controller_ecr_push" {
   role       = aws_iam_role.controller.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPowerUser"
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess"
 }
 
 resource "aws_iam_instance_profile" "controller" {

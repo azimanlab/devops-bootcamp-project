@@ -48,7 +48,7 @@
         restart_policy: unless-stopped
         published_ports:
           - "80:80"
-        pull: missing
+        pull: true
 
     - name: Verify Ship responds with HTTP 200 on port 80
       ansible.builtin.uri:
