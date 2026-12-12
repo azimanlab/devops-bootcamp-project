@@ -10,7 +10,7 @@ output "web_url_ip" {
 
 output "web_url_domain" {
   description = "Web server URL once DNS (A record) is configured."
-  value       = "http://web.infratify.com"
+  value       = "http://web.tukangcloud.my"
 }
 
 output "web_instance_id" {
