@@ -1,6 +1,6 @@
 {
-  "shipName": "Nebula Runner",
-  "color": "#22d3ee",
+  "shipName": "Sukhoi Su-57 RMAF",
+  "color": "purple",
   "shipModel": "fighter",
-  "emblem": "comet"
+  "emblem": "phoenix"
 }
