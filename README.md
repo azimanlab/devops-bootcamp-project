@@ -238,4 +238,4 @@ Documentation is automatically built and published via GitHub Actions ([`.github
 
 - **No committed secrets:** `.gitignore` excludes `.tfstate`, `.tfvars`, `.env`, SSH private keys, and tunnel tokens.
 - **IAM roles over access keys:** EC2 instances authenticate to SSM and ECR strictly via attached IAM instance profiles.
-- **Post-review cleanup:** Remember to run `terraform destroy` inside `terraform/` after the final review on 14 December to stop ongoing charges from EC2 instances, NAT Gateway, and Elastic IPs.
+- **Post-review cleanup:** Remember to run `terraform destroy`,  after the final review on 14 December to stop ongoing charges from EC2 instances, NAT Gateway, and Elastic IPs.
