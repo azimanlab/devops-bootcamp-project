@@ -1,0 +1,84 @@
+name: Deploy Documentation to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build HTML documentation from README.md
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y pandoc
+          mkdir -p site/docs
+          cp -r docs/images site/docs/images
+
+          cat > site/style.css <<'CSS'
+          :root { color-scheme: light dark; }
+          body {
+            max-width: 56rem;
+            margin: 0 auto;
+            padding: 1.5rem;
+            font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #1f2937;
+            background: #ffffff;
+          }
+          h1, h2, h3 { line-height: 1.3; margin-top: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.3rem; }
+          a { color: #0969da; text-decoration: none; }
+          a:hover { text-decoration: underline; }
+          code { background: #f3f4f6; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.9em; }
+          pre { background: #f3f4f6; padding: 1rem; border-radius: 8px; overflow-x: auto; line-height: 1.45; }
+          pre code { background: none; padding: 0; }
+          img { max-width: 100%; height: auto; border: 1px solid #d1d5db; border-radius: 8px; margin: 0.75rem 0; }
+          table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.95em; }
+          th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.75rem; text-align: left; }
+          th { background: #f9fafb; }
+          blockquote { border-left: 4px solid #0969da; margin-left: 0; padding: 0.25rem 1rem; color: #4b5563; background: #f8fafc; }
+          @media (prefers-color-scheme: dark) {
+            body { color: #e5e7eb; background: #0d1117; }
+            h1, h2, h3 { border-color: #30363d; }
+            a { color: #58a6ff; }
+            code, pre { background: #161b22; }
+            th { background: #161b22; }
+            th, td { border-color: #30363d; }
+            img { border-color: #30363d; }
+            blockquote { color: #9ca3af; background: #161b22; border-color: #58a6ff; }
+          }
+          CSS
+
+          pandoc README.md \
+            -f gfm \
+            -s \
+            --toc \
+            --css style.css \
+            --metadata title="DevOps Bootcamp Final Project — Aziman" \
+            -o site/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
