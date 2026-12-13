@@ -6,7 +6,7 @@ aws_region: ap-southeast-1
 aws_account_id: "964291632888"
 ecr_registry: "{{ aws_account_id }}.dkr.ecr.{{ aws_region }}.amazonaws.com"
 ecr_repository: devops-bootcamp/final-project-aziman
-app_image_tag: V2
+app_image_tag: v2
 app_image: "{{ ecr_registry }}/{{ ecr_repository }}:{{ app_image_tag }}"
 
 docker_users:
