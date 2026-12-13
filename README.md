@@ -58,7 +58,8 @@ End-to-end AWS infrastructure provisioning, automated configuration management, 
 devops-bootcamp-project/
 ├── .github/
 │   └── workflows/
-│       └── pages.yml             # CI/CD: builds README.md -> GitHub Pages
+│       ├── pages.yml             # CI/CD: builds README.md -> GitHub Pages (docs.tukangcloud.my)
+│       └── terraform-check.yml   # CI: terraform fmt -check & terraform validate
 ├── app/
 │   ├── Dockerfile                # Multi-stage build (node:22-alpine -> nginx:stable-alpine)
 │   ├── .dockerignore
@@ -231,6 +232,16 @@ Documentation is automatically built and published via GitHub Actions ([`.github
 - Triggers on every push to `main` (or manual `workflow_dispatch`).
 - Converts `README.md` into a styled HTML site with `pandoc` and copies `docs/images/`.
 - Publishes to GitHub Pages using `actions/configure-pages@v5`, `actions/upload-pages-artifact@v4`, and `actions/deploy-pages@v4`.
+
+---
+
+## Additional Automation & Custom Domain
+
+1. **Terraform Format & Validate CI:**
+   - Automated via [`.github/workflows/terraform-check.yml`](.github/workflows/terraform-check.yml) on every pull request and push touching `terraform/`.
+   - Runs `terraform fmt -check -recursive`, `terraform init -backend=false`, and `terraform validate` using Terraform `1.17.3`.
+2. **GitHub Pages on Custom Domain:**
+   - Published over HTTPS at <https://docs.tukangcloud.my> via Cloudflare `CNAME` (`docs` → `azimanlab.github.io`) and `site/CNAME` generated in [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
 
 ---
 
