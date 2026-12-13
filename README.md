@@ -9,7 +9,7 @@ End-to-end AWS infrastructure provisioning, automated configuration management, 
 | **Web Application (Ship)** | <https://web.tukangcloud.my> |
 | **Monitoring Dashboard (Grafana)** | <https://monitoring.tukangcloud.my> |
 | **Public GitHub Repository** | <https://github.com/azimanlab/devops-bootcamp-project> |
-| **Documentation (GitHub Pages)** | <https://azimanlab.github.io/devops-bootcamp-project/> |
+| **Documentation (GitHub Pages)** | <https://docs.tukangcloud.my> |
 
 ---
 
